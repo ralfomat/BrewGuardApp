@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:brewguard/device.dart';
 import 'package:brewguard/transport.dart';
 
@@ -75,10 +76,18 @@ Future<void> main(List<String> args) async {
     await mutate('resetAll', {'confirm': true});
     await mutate('delete', {'id': id, 'confirm': true});
     check((await repo.read(d)).total == 0, 'reset');
+    final progress = <double>[];
+    await repo.upload(
+      d,
+      (await repo.read(d)).revision,
+      utf8.encode('# fixture\n' * 100),
+      progress.add,
+    );
+    check(progress.length == 2 && progress.last == 1, 'module upload');
     await mutate('revoke');
     await rejects(repo.request(d, 'status'), 'auth');
     stdout.writeln(
-      'PASS: pinned TLS, auth, enrollment, edits, conflict, duration, resets, delete and revocation',
+      'PASS: pinned TLS, auth, enrollment, edits, conflict, duration, resets, delete, upload and revocation',
     );
   } finally {
     child.kill();

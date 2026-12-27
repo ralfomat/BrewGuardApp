@@ -19,3 +19,4 @@ AGENTS.md
 *.log
 *.tmp
 .env*
+android/.kotlin/

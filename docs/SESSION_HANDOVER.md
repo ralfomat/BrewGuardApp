@@ -1,2 +1,2 @@
-# Integration checkpoint
-Both feature/mobile-admin. App architecture a850abf and working tree lib/{controller,device,transport}. Firmware bd74a72 adds service, TLS, updates and simulator. 32 Python tests passed. Next run dart run tool/smoke.dart and build UI with balanced reasoning. No device validation.
+# Verification checkpoint
+App feature/mobile-admin from 5727d72, firmware feature/mobile-admin at f042dd7. UI in lib/main.dart and lib/features/, iOS keychain entitlement, Android manifest, simulator fixture and host tests. 36 Python checks and 7 Flutter checks, pinned TLS integration including upload passed. Finish documentation, verify final APK and schedule the disconnected hardware matrix. Use high reasoning for timing and security.

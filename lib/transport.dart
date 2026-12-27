@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:crypto/crypto.dart';
+
 import 'device.dart';
 
 class PinnedTls implements Transport {
@@ -27,13 +29,28 @@ class PinnedTls implements Transport {
 
     SecureSocket? socket;
     try {
-      final channel = await SecureSocket.connect(
-        device.host,
-        port,
-        context: SecurityContext(withTrustedRoots: false),
-        onBadCertificate: matches,
-        timeout: timeout,
-      ).timeout(timeout);
+      var expired = false;
+      final channel =
+          await SecureSocket.connect(
+                device.host,
+                port,
+                context: SecurityContext(withTrustedRoots: false),
+                onBadCertificate: matches,
+                timeout: timeout,
+              )
+              .then((value) {
+                if (expired) {
+                  value.destroy();
+                }
+                return value;
+              })
+              .timeout(
+                timeout,
+                onTimeout: () {
+                  expired = true;
+                  throw const Failure('timeout');
+                },
+              );
       socket = channel;
       final cert = channel.peerCertificate;
       if (cert == null || !matches(cert)) {
