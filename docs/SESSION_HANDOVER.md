@@ -1,2 +1,2 @@
-# Checkpoint
-Both repositories on feature/mobile-admin. Bases 684b9ad and d670115. Audit in ARCHITECTURE.md. Next implement service and migration with high reasoning. No device tests yet.
+# Integration checkpoint
+Both feature/mobile-admin. App architecture a850abf and working tree lib/{controller,device,transport}. Firmware bd74a72 adds service, TLS, updates and simulator. 32 Python tests passed. Next run dart run tool/smoke.dart and build UI with balanced reasoning. No device validation.
