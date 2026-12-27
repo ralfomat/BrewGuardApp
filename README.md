@@ -2,7 +2,7 @@
 
 Local coffee controller administration for Android and iOS. The Flutter app talks directly to a provisioned Pico 2 W over pinned TLS. The physical controller remains in charge of brewing. No cloud account is required.
 
-**Hardware acceptance candidate.** Android debug build and host tests are described in [Test results](docs/TEST_RESULTS.md). iOS compilation and physical verification are still pending.
+**Hardware acceptance candidate.** Android debug build and host tests are described in [Test results](docs/TEST_RESULTS.md). The unsigned iOS build passed on GitHub Actions. Physical verification is pending.
 
 ## Pair your first device
 

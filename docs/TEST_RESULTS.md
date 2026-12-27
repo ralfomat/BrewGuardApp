@@ -15,4 +15,12 @@ Windows, Flutter 3.50.4, Dart 3.14.4, JDK 17, Android API 36, Python 3.12. Firmw
 |apksigner verify --verbose|Debug signature verified, APK Signature Scheme v2|
 |git diff --check|Passed on both implementation branches|
 
-No phone, configured Android emulator, Pico or Apple toolchain was available. No iOS compilation, runtime Keychain or Keystore verification, production signing, relay measurement, physical power cuts, LAN performance tests or hosted CI execution claimed. Lab timing and CPython/OpenSSL cannot validate MicroPython mbedTLS. Dependency review CI is configured. No complete security audit or safety certification.
+No phone, configured Android emulator, Pico or Apple toolchain was available. No iOS compilation, runtime Keychain or Keystore verification, production signing, relay measurement, physical power cuts, LAN performance tests or hosted CI execution claimed. Lab timing and CPython/OpenSSL cannot validate MicroPython mbedTLS. See the subsequent CI results below. No complete security audit or safety certification.
+
+## CI dependency check follow-up
+
+On 6fb5732 the [macOS job](https://github.com/ralfomat/BrewGuardApp/actions/runs/52181408180/job/161359565594) passed seven tests and built an unsigned Runner.app. The [dependency job](https://github.com/ralfomat/BrewGuardApp/actions/runs/52181408180/job/161359565721) reported that GitHub Dependency Review was unavailable.
+
+The dependency-review job now runs [OSV-Scanner v2.8.1](https://github.com/google/osv-scanner/releases/tag/v2.8.1) on pubspec.lock for pull requests and manual runs. It checks the entire locked Dart dependency set, including transitive dependencies. Findings at any severity or scanner failures fail the job. This does not cover native Gradle or Apple dependencies. Update the version and Linux amd64 SHA-256 together.
+
+Local follow-up on Windows: verified both scanner binary checksums. The Windows scanner found 77 packages and no known vulnerabilities. A missing lockfile returned a nonzero exit code. actionlint 1.7.12 passed. Flutter analysis, all seven Flutter tests, the debug APK build and 36 sibling host tests passed again. The new Linux job requires a fresh hosted run.
