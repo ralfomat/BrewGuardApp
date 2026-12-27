@@ -1,2 +1,11 @@
-# Candidate build
-Firmware f042dd7 and Flutter mobile UI implemented. 36 firmware checks, 7 Flutter tests and the Dart-to-Python TLS integration including approved module transfer passed on Windows. The Android debug build has been exercised. Final build and physical acceptance tracked in TEST_RESULTS.md. No release sign-off.
+# Project status
+
+**Host-verified candidate, hardware acceptance pending.** BrewGuardApp 853e63e and BrewGuard f042dd7 on feature/mobile-admin. The initial Kotlin navigation sample remains in Git history. Firmware data and PCB sources were not replaced.
+
+|Area|Implemented|Verification|
+|---|---|---|
+|Firmware|Shared mutations, named records, generation checks, enrollment, TLS listener, physical pairing, revocation, staged module updates|36 host tests, root modules cross-compiled|
+|Mobile|Flutter Android and iOS targets, local vault, adaptive navigation, dashboard, ranking, costs, CRUD, resets, duration, saved devices, updates, German/English|Analyzer, 7 tests, debug APK, local TLS simulator|
+|Build and handoff|Windows setup, iOS configuration, CI, provisioning and rollback instructions|iOS and CI not executed|
+
+The controller deliberately suspends the listener while processing ordinary local selections and brewing. The UI shows last known data or offline during that time. mDNS here means automatic resolution of a known hostname on supported operating systems. There is no DNS-SD inventory, BLE management, timestamped history, live brewing telemetry, UF2 upload or unattended OTA. See [test evidence](TEST_RESULTS.md) and [release gates](TASKS.md).

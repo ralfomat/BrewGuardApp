@@ -1,0 +1,36 @@
+# BrewGuard local API v1
+
+TCP 8443, TLS server certificate pinned by SHA-256 of DER, one RPC per connection. The app supplies an empty trust store and checks the certificate fingerprint and validity dates before transmitting. Use TLS 1.2 or newer. Verify the negotiated version on the target build. MicroPython TLS capabilities vary. No HTTP, BLE or plaintext fallback.
+
+Prefix each UTF-8 JSON object with its byte length as an unsigned big-endian 16-bit integer. Request limit 1536 bytes, reply limit 8192. One active socket and five seconds from accept to completion. The app limits connection, flush and read phases individually to seven seconds. The request is a flat object with unique keys. Nested arrays and objects are rejected. Do not retry a write after losing a response. Read status first and let the operator decide.
+
+### Example
+
+Placeholders represent a random client credential and current revision. Never log the body.
+
+```json
+{"v":1,"op":"status","token":"<64 lowercase hex characters>"}
+{"v":1,"ok":true,"rev":"<epoch>-2","data":{"name":"BrewGuard","firmware":"0.5.0","seconds":30,"count":1,"admins":1,"total":4,"busy":false,"enrollment":"idle","id":null}}
+{"v":1,"op":"duration","token":"<token>","rev":"<epoch>-2","seconds":42}
+{"v":1,"ok":true,"rev":"<epoch>-3","data":{}}
+{"v":1,"ok":false,"error":"conflict"}
+```
+
+All calls use v=1, op and token. Other versions fail closed. Only pair and status omit rev. A revision combines a fresh boot epoch with a generation. Mutations, local sessions, scans and cancellations invalidate older revisions. Always obtain status before paging through users, discard incomplete snapshots on conflict. No write retries. An accepted mutation with a lost reply can have committed. Verify state by reading it back.
+
+|Operation|Extra fields|Result or policy|
+|---|---|---|
+|pair|code as six decimal characters|Only during local pairing. The phone generates its own 32 random bytes, sends the hex token and stores it on success. Returns name.|
+|status|none|See example. Enrollment is idle, waiting, ready or duplicate. Only its owner sees the scanned ID.|
+|users|offset integer, starting at zero|items array with up to 8 rows of id, count, role and name. ID is decimal text, up to 80 bits.|
+|start|none|Exclusive 60-second reader reservation. Poll status.|
+|cancel|none|Owner or local OK releases scan.|
+|create|id, name, role|Requires matching ready scan.|
+|edit|id, name, role|Sets both fields. Roles are admin and user. Empty name restores UID display.|
+|delete, reset|id, confirm=true|Remove record including count, or reset its count.|
+|resetAll|confirm=true|Clear all counts.|
+|duration|seconds integer 1–255|Read status to verify.|
+|upload|offset in bytes, chunk base64 up to 1024 characters, digest lowercase SHA-256 hex, confirm=true|Use 768-byte chunks. Send the revision from each reply. installed=true only after the final digest check and rename.|
+|revoke|none|Forget the calling credential on the device.|
+
+Success returns the new revision and data, empty unless stated. Errors include version, auth, limited, busy, conflict, duplicate, missing, expired, last_admin, confirmation, invalid, id, duration, name, role, capacity, approval, digest, storage and unknown. Bad TLS, too large or incomplete frames can close without reply. Only pairing can run without an existing credential. No user metadata is returned on errors. During local menus or relay operation the listener is closed except for explicit pairing. Unreachable does not mean brewing.

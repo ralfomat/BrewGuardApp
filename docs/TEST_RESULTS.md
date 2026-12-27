@@ -1,2 +1,18 @@
-# Evidence
-No tests run at the audit checkpoint.
+# Verification record
+
+Windows, Flutter 3.50.4, Dart 3.14.4, JDK 17, Android API 36, Python 3.12. Firmware f042dd7 and app 853e63e. Local commands executed for this checkpoint.
+
+|Command|Observed result|
+|---|---|
+|Firmware: py -B -m unittest discover -s tests|36 passed including existing mechanical, relay and admin tests, migration and rollback, role protection, enrollment isolation, replay, revocation, tampered TLS record, partial frames, approved application module and digest mismatch|
+|Firmware: mpy-cross v1.29.0 -o output.mpy firmware/FILE.py|All 13 root Python modules compiled individually to scratch storage. No board execution.|
+|flutter pub get --enforce-lockfile|Resolved. Direct dependencies current in the local pub outdated check. Some SDK-bound transitive versions lag latest.|
+|flutter analyze --no-pub|No issues|
+|flutter test --no-pub -r expanded|7 passed including offline/credential state, stale requests, duration readback, stalled TLS, German setup, navigation, cancelled reset and Cupertino dark-mode widget|
+|flutter test --no-pub tool/render.dart|Passed on Windows, inspected the lab dashboard rendering. Uses Windows Segoe UI for this optional preview.|
+|dart run tool/smoke.dart|Passed real loopback TLS, wrong identity, missing auth, pairing, paging, duration, stale revision, scan/cancel, Unicode create and edit, reset, deletion, two-chunk approved fixture and revocation.|
+|flutter build apk --debug --no-pub|Built build/app/outputs/flutter-apk/app-debug.apk|
+|apksigner verify --verbose|Debug signature verified, APK Signature Scheme v2|
+|git diff --check|Passed on both implementation branches|
+
+No phone, configured Android emulator, Pico or Apple toolchain was available. No iOS compilation, runtime Keychain or Keystore verification, production signing, relay measurement, physical power cuts, LAN performance tests or hosted CI execution claimed. Lab timing and CPython/OpenSSL cannot validate MicroPython mbedTLS. Dependency review CI is configured. No complete security audit or safety certification.
