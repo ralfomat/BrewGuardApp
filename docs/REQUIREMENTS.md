@@ -1,0 +1,2 @@
+# Scope
+Local-only Pico 2 W administration on Android and iOS, German and English. Preserve the three buttons, OLED, RFID identity and every counter. Never drive the relay remotely. Require pairing, device authentication, client revocation and explicit destructive confirmation. No fabricated history. Provide a separate simulator, recoverable migration, verified updates, test evidence, reproducible builds and hardware acceptance instructions.
