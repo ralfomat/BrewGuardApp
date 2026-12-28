@@ -14,6 +14,15 @@ class PinnedTls implements Transport {
     this.timeout = const Duration(seconds: 7),
   });
 
+  // A VPN can route this private address away from the Pico even when
+  // Android shows the right SSID. Only give guidance, never bypass routing.
+  static Failure unreachable(Device device, {required bool timedOut}) {
+    if (device.host == Device.hotspotHost) {
+      return Failure(timedOut ? 'hotspotTimeout' : 'hotspotOffline');
+    }
+    return Failure(timedOut ? 'timeout' : 'offline');
+  }
+
   @override
   Future<Json> send(Device device, Json body) async {
     final bytes = utf8.encode(jsonEncode(body));
@@ -48,7 +57,7 @@ class PinnedTls implements Transport {
                 timeout,
                 onTimeout: () {
                   expired = true;
-                  throw const Failure('timeout');
+                  throw unreachable(device, timedOut: true);
                 },
               );
       socket = channel;
@@ -62,9 +71,9 @@ class PinnedTls implements Transport {
     } on HandshakeException {
       throw const Failure('identity');
     } on TimeoutException {
-      throw const Failure('timeout');
+      throw unreachable(device, timedOut: true);
     } on SocketException {
-      throw const Failure('offline');
+      throw unreachable(device, timedOut: false);
     } on TlsException {
       throw const Failure('identity');
     } finally {

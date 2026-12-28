@@ -8,3 +8,10 @@ Keep the machine disconnected. Record Pico revision, MicroPython build, firmware
 4. Compare every pre-migration ID, role and count. Test non-ASCII names, duplicate and 10-byte UIDs. Exercise cancel, timeout, network loss and a second client during enrollment. No scan during enrollment may reach brewing. Change roles, preserve last admin and verify resets against concurrent local changes.
 5. Cut power on expendable test data during snapshot and module staging, after grant consumption and at rename. Require old or complete new state. Check recovery after full storage, invalid approval, wrong digest and partial upload. Verify manual recovery via USB.
 6. Build iOS on macOS, sign both test builds privately, check light/dark, German/English, large fonts, screen readers and offline UX. Run real device acceptance before connecting the intended low-voltage control input.
+
+## 0.6.0 additions for owner acceptance
+
+- Print at 100%, measure 64 × 30 mm, scan under indoor lighting, test permission denial and retry. Start from a clean install in airplane mode with Wi-Fi re-enabled. Join via the private card. Check wrong board, replaced label and revoked-phone re-pairing.
+- Name two phones, revoke one and verify rejection after reboot. Test first migration from digest arrays. Export via the system picker, transfer the protected file to a second phone, reject a wrong password, then restore and verify roles, Unicode, counts and duration. Check that the existing phone list is unchanged.
+- Test representative and maximum datasets, measure free heap, interrupt a transfer with a local tag and repeat with Wi-Fi loss. On expendable data, cut power at each commit stage. Confirm the old or the complete new state. Check full flash.
+- On an isolated bench, verify Up + Down service boot and watchdog reset under a deliberate foreground stall. Measure output until reset, check no automatic restart of brewing, and confirm ordinary 255 s operation. Run the long soak and log resets, reconnects and count drift.

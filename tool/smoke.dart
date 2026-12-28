@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brewguard/backup.dart';
 import 'package:brewguard/device.dart';
 import 'package:brewguard/transport.dart';
 
@@ -76,6 +77,28 @@ Future<void> main(List<String> args) async {
     await mutate('resetAll', {'confirm': true});
     await mutate('delete', {'id': id, 'confirm': true});
     check((await repo.read(d)).total == 0, 'reset');
+    final backup = Backup.capture(d, initial);
+    final encrypted = await backup.encrypt('only-in-this-test');
+    final restored = await Backup.decrypt(encrypted, 'only-in-this-test');
+    final phones = initial.info['phones'] as List;
+    check(phones.single['current'] == true, 'current phone');
+    await mutate('phoneName', {'phone': phones.single['id'], 'name': 'Test ☕'});
+    check(
+      (await repo.read(d)).info['phones'].single['name'] == 'Test ☕',
+      'alias',
+    );
+    final after = await repo.restore(
+      d,
+      (await repo.read(d)).revision,
+      restored.seconds,
+      restored.tags,
+      (_) {},
+    );
+    check(after.total == 8 && after.info['seconds'] == 30, 'restore');
+    check(
+      after.info['phones'].single['name'] == 'Test ☕',
+      'restore preserves pairings',
+    );
     final progress = <double>[];
     await repo.upload(
       d,
@@ -87,7 +110,7 @@ Future<void> main(List<String> args) async {
     await mutate('revoke');
     await rejects(repo.request(d, 'status'), 'auth');
     stdout.writeln(
-      'PASS: pinned TLS, auth, enrollment, edits, conflict, duration, resets, delete, upload and revocation',
+      'PASS: pinned TLS, auth, enrollment, edits, conflict, duration, resets, delete, encrypted restore, phone alias, upload and revocation',
     );
   } finally {
     child.kill();

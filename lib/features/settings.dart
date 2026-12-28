@@ -1,10 +1,20 @@
 part of '../main.dart';
 
 extension _Settings on _HomeState {
-  Future<void> pair([Device? old]) async {
-    String host = old?.host ?? 'brewguard.local', pin = '', code = '';
+  Future<void> pair({Device? old, bool hotspot = false}) async {
+    String host =
+            old?.host ?? (hotspot ? Device.hotspotHost : 'brewguard.local'),
+        pin = '',
+        code = '';
     final isNew = old == null;
     if (!await form(t('Verbinden', 'Connect'), [
+          if (hotspot)
+            Text(
+              t(
+                'Mit dem BrewGuard-WLAN verbinden und auch ohne Internet verbunden bleiben. Bei aktivem VPN den lokalen Zugriff prüfen.',
+                'Join the BrewGuard Wi-Fi and stay connected without internet. If using a VPN, check local network access.',
+              ),
+            ),
           TextFormField(
             initialValue: host,
             autocorrect: false,
@@ -18,8 +28,8 @@ extension _Settings on _HomeState {
           if (isNew) ...[
             Text(
               t(
-                'Fingerabdruck aus der USB-Einrichtung. Am Gerät „Pair phone“ wählen.',
-                'Use the fingerprint from USB setup. Select “Pair phone” on the device.',
+                'Manuelle Kopplung mit dem Geräte-Fingerabdruck. Am Gerät „Pair phone“ wählen.',
+                'Manual setup with the device fingerprint. Select “Pair phone” on the device.',
               ),
             ),
             TextFormField(
@@ -172,7 +182,15 @@ extension _Settings on _HomeState {
   List<Widget> settings() {
     final s = c.snapshot, d = c.selected;
     return [
+      setupButton,
+      const SizedBox(height: 12),
       panel([
+        ListTile(
+          leading: const Icon(Icons.wifi_tethering),
+          title: Text(t('BrewGuard-Hotspot', 'BrewGuard hotspot')),
+          subtitle: const Text(Device.hotspotHost),
+          onTap: c.busy ? null : () => pair(hotspot: true),
+        ),
         ListTile(
           leading: const Icon(Icons.radar),
           title: Text(t('Im WLAN suchen', 'Find on Wi-Fi')),
@@ -205,8 +223,16 @@ extension _Settings on _HomeState {
                   },
             trailing: PopupMenuButton<String>(
               enabled: !c.busy,
-              onSelected: (v) => v == 'host' ? pair(item) : forget(item, false),
+              onSelected: (v) => v == 'host'
+                  ? pair(old: item)
+                  : v == 'rename'
+                  ? rename(item)
+                  : forget(item, false),
               itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'rename',
+                  child: Text(t('Umbenennen', 'Rename')),
+                ),
                 PopupMenuItem(
                   value: 'host',
                   child: Text(t('Adresse ändern', 'Change address')),
@@ -231,11 +257,16 @@ extension _Settings on _HomeState {
               ),
             ),
           ExpansionTile(
+            // Separate the bool from the list's double scroll offset.
+            key: PageStorageKey<String>('certificate-${d.pin}'),
             title: const Text('SHA-256'),
             children: [
               Padding(
                 padding: const EdgeInsets.all(14),
-                child: SelectableText(d.pin),
+                child: SelectableText(
+                  d.pin,
+                  key: PageStorageKey<String>('fingerprint-text-${d.pin}'),
+                ),
               ),
             ],
           ),
@@ -271,8 +302,9 @@ extension _Settings on _HomeState {
                 : null,
           ),
         ]),
+        if (s != null) ...management(d, s),
       ],
-      const Center(child: Text('BrewGuard 1.0.0 · TLS · API 1')),
+      const Center(child: Text('BrewGuard 0.6.0 · TLS · API 1')),
     ];
   }
 }

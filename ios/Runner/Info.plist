@@ -2,7 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSLocalNetworkUsageDescription</key>
+	<key>NSCameraUsageDescription</key>
+    <string>Scan the QR code on the underside of your BrewGuard to pair it.</string>
+    <key>NSLocalNetworkUsageDescription</key>
     <string>BrewGuard connects to your coffee controller over local Wi-Fi.</string>
     <key>CFBundleLocalizations</key>
     <array><string>de</string><string>en</string></array>

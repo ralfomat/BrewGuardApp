@@ -30,3 +30,17 @@ Local follow-up on Windows: verified both scanner binary checksums. The Windows 
 The [Windows job on 57650fc](https://github.com/ralfomat/BrewGuardApp/actions/runs/52181952661/job/161361279554) failed while closing incremental caches for file_selector_android. The runner used C: for Pub and D: for the checkout. The log did not include a nested cause. The Windows workflow now places Pub beside the checkout before dependency resolution and sets kotlin.incremental=false only for the CI APK build.
 
 Local Windows verification used a fresh source export and an empty sibling Pub cache. The plugin resolved from that cache. actionlint, locked dependency resolution, Flutter analysis, seven app tests and 36 firmware checks passed. The debug APK built and its signature verified. The failing incremental mapping was absent after compilation. A new hosted Windows run remains pending.
+
+## Android direct Wi-Fi and device tab
+
+On a physical Pico 2 W running MicroPython 1.29.0 and BrewGuard 0.5.1, the Windows client resolved the pinned TLS identity over the AP and received the expected authentication error for an unauthenticated status request. During an initial Android pairing attempt no phone TCP connection arrived. Android reported a tunnel route for the BrewGuard app UID despite an active hotspot lease. After the operator paused the VPN, the route used Wi-Fi and the app synchronized. No automatic VPN exceptions were added.
+
+Reproduced the device tab double-to-bool cast by scrolling, leaving and reopening the tab. A second regression involved the selectable text reading the expansion state as a scroll offset. Both now have separate keys. Flutter analysis, nine Flutter tests, the Dart/Python TLS smoke test, 42 sibling host tests, debug APK build and signature check passed. ADB installed the update in place on Android API 37. The installed APK hash matched the build. After cold start the dashboard showed Online, totals and firmware 0.5.1. The certificate field was visible in settings and the new process showed no Flutter type errors. No relay or user record mutations were part of the diagnostic tests. The new shortcut and error paths have automated coverage. iPhone validation is pending.
+
+## 0.6.0 local acceptance candidate
+
+- Windows, Flutter 3.50.4, Dart 3.14.4. Locked dependencies resolved. Static analysis clean, 14 tests passed including synthetic QR detection, OLED approval, encrypted round-trip, bad password, modified ciphertext, stale selection and dialog cancellation.
+- Dart to Python loopback smoke passed with pinned TLS, alias updates, encrypted backup, restore readback and revocation. No physical relay.
+- Android debug APK built and verified using apksigner (v2, build 2). iOS, on-device camera, OS file dialogs and hardware endurance are pending for this build.
+- Companion suite passed 50 tests including rendered PDF decoding, restore failures at five rename boundaries, phone migration and watchdog progress. MicroPython cross-compile passed.
+- Hosted checks for [76220a6](https://github.com/ralfomat/BrewGuardApp/actions/runs/52248428332) passed on Windows and macOS, with dependency scanning. These checks predate the new plugins.

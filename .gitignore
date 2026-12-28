@@ -20,3 +20,6 @@ AGENTS.md
 *.tmp
 .env*
 android/.kotlin/
+
+*.bgbackup
+BrewGuard-*.pdf

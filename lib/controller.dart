@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'backup.dart';
 import 'device.dart';
 
 abstract interface class Vault {
@@ -70,6 +71,8 @@ class Controller extends ChangeNotifier {
       if ([
         'identity',
         'offline',
+        'hotspotOffline',
+        'hotspotTimeout',
         'timeout',
         'auth',
         'version',
@@ -142,6 +145,38 @@ class Controller extends ChangeNotifier {
     emit();
     await _sync();
   });
+  Future<bool> rename(Device device, String name) => _guard(() async {
+    final updated = device.copy(name: name);
+    final next = [for (final d in devices) d.pin == updated.pin ? updated : d];
+    await vault.save(next);
+    devices = next;
+    if (selected?.pin == updated.pin) selected = updated;
+  });
+
+  Future<bool> restore(Backup data, Device target, String revision) =>
+      _guard(() async {
+        if (!online ||
+            selected != target ||
+            snapshot?.revision != revision ||
+            snapshot!.info['busy'] != false ||
+            snapshot!.info['enrollment'] != 'idle') {
+          throw const Failure('conflict');
+        }
+        if (!data.retainsAdmin(snapshot!)) throw const Failure('last_admin');
+        online = false;
+        snapshot = await repo.restore(
+          target,
+          revision,
+          data.seconds,
+          data.tags,
+          (fraction) {
+            progress = fraction;
+            emit();
+          },
+        );
+        online = true;
+      });
+
   Future<bool> price(int cents) => _guard(() async {
     final d = selected!.copy(price: cents);
     await _store(d);
