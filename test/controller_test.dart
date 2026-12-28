@@ -55,6 +55,18 @@ class Lab implements Transport {
 }
 
 void main() {
+  test('direct hotspot has specific routing hints only on network errors', () {
+    final ap = Device.pair(Device.hotspotHost, 'b' * 64);
+    expect(PinnedTls.unreachable(ap, timedOut: true).code, 'hotspotTimeout');
+    expect(PinnedTls.unreachable(ap, timedOut: false).code, 'hotspotOffline');
+    expect(
+      PinnedTls.unreachable(
+        ap.copy(host: 'brewguard.local'),
+        timedOut: false,
+      ).code,
+      'offline',
+    );
+  });
   test('pair, rank, filter, secure persistence and offline recovery', () async {
     final lab = Lab(), store = Memory();
     final c = Controller(Repository(lab), store);

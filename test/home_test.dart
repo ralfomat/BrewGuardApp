@@ -8,6 +8,38 @@ import 'package:brewguard/main.dart';
 import 'controller_test.dart' show Lab, Memory;
 
 void main() {
+  testWidgets(
+    'device scroll offset and certificate expansion stay independent',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = Memory()
+        ..items = [Device.pair(Device.hotspotHost, 'b' * 64)];
+      await tester.pumpWidget(BrewGuard(Controller(Repository(Lab()), store)));
+      await tester.pumpAndSettle();
+      Future<void> go(IconData icon) async {
+        await tester.tap(find.byIcon(icon));
+        await tester.pumpAndSettle();
+      }
+
+      await go(Icons.tune_rounded);
+      await tester.drag(find.byType(ListView), const Offset(0, -280));
+      await tester.pumpAndSettle();
+      await go(Icons.space_dashboard_rounded);
+      await go(Icons.tune_rounded);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('SHA-256'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SHA-256'));
+      await tester.pumpAndSettle();
+      await go(Icons.space_dashboard_rounded);
+      await go(Icons.tune_rounded);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SelectableText), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets('German setup does not show invented totals', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -18,6 +50,15 @@ void main() {
     await tester.tap(find.text('Gerät verbinden'));
     await tester.pumpAndSettle();
     expect(find.text('Gerät koppeln'), findsOneWidget);
+    await tester.tap(find.text('BrewGuard-Hotspot'));
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(TextFormField, Device.hotspotHost),
+      findsOneWidget,
+    );
+    expect(find.textContaining('VPN'), findsOneWidget);
+    expect(find.text('SHA-256'), findsOneWidget);
+    expect(find.text('OLED Code'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('English navigation and dismissing destructive operations', (

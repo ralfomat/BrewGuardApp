@@ -70,6 +70,8 @@ class Controller extends ChangeNotifier {
       if ([
         'identity',
         'offline',
+        'hotspotOffline',
+        'hotspotTimeout',
         'timeout',
         'auth',
         'version',

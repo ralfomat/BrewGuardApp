@@ -12,6 +12,7 @@ class Failure implements Exception {
 }
 
 class Device {
+  static const hotspotHost = '192.168.4.1';
   final String host, pin, token, name;
   final int price;
   const Device(this.host, this.pin, this.token, this.name, [this.price = 0]);

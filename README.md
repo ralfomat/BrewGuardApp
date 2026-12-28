@@ -12,6 +12,12 @@ Local coffee controller administration for Android and iOS. The Flutter app talk
 4. Scan an administrator tag and select **Admin tools → Pair phone** on the controller. Enter the OLED code within 60 seconds. Confirm the displayed name, firmware, counters and brew duration. Change the time, then verify the value on the OLED.
 5. In **Users → Add tag**, scan a new card when prompted, enter a name and confirm its role. To brew, use the physical reader and OK button. Pull down to refresh after the device returns to Ready. The phone cannot activate the relay.
 
+## Direct hotspot
+
+With firmware 0.5.1 in access point mode, join the BrewGuard Wi-Fi on the phone and stay connected even if it reports no internet. Choose **Device → BrewGuard hotspot** for the prefilled 192.168.4.1 address. Use the certificate fingerprint and the code from **Admin tools → Pair phone** for first pairing. A previously paired phone can reconnect directly.
+
+If pairing times out while the phone has a 192.168.4.x address, check whether a VPN routes 192.168.4.1 into the tunnel. Follow the VPN owner's local-network policy. BrewGuard respects system routing and never changes VPN settings. The Android app keeps the same credential store across in-place updates signed with the same key.
+
 ## Daily use
 
 - **Home** shows current totals, administrators, top users and last successful refresh.

@@ -129,6 +129,14 @@ class _HomeState extends State<Home> {
       'Zertifikat oder Fingerabdruck ungültig.',
       'Certificate or fingerprint invalid.',
     ),
+    'hotspotTimeout' => t(
+      'Zeitüberschreitung bei 192.168.4.1. BrewGuard-WLAN und lokalen Zugriff im VPN prüfen.',
+      '192.168.4.1 timed out. Check BrewGuard Wi-Fi and local access in your VPN.',
+    ),
+    'hotspotOffline' => t(
+      'Hotspot nicht erreichbar. Mit BrewGuard verbunden bleiben, auch ohne Internet. VPN-Route prüfen.',
+      'Hotspot unreachable. Stay connected to BrewGuard without internet. Check VPN routing.',
+    ),
     'timeout' => t(
       'Zeitüberschreitung. Gerät wird erneut gesucht.',
       'Timed out. Reconnecting.',

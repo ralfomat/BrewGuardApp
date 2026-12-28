@@ -1,10 +1,20 @@
 part of '../main.dart';
 
 extension _Settings on _HomeState {
-  Future<void> pair([Device? old]) async {
-    String host = old?.host ?? 'brewguard.local', pin = '', code = '';
+  Future<void> pair({Device? old, bool hotspot = false}) async {
+    String host =
+            old?.host ?? (hotspot ? Device.hotspotHost : 'brewguard.local'),
+        pin = '',
+        code = '';
     final isNew = old == null;
     if (!await form(t('Verbinden', 'Connect'), [
+          if (hotspot)
+            Text(
+              t(
+                'Mit dem BrewGuard-WLAN verbinden und auch ohne Internet verbunden bleiben. Bei aktivem VPN den lokalen Zugriff prüfen.',
+                'Join the BrewGuard Wi-Fi and stay connected without internet. If using a VPN, check local network access.',
+              ),
+            ),
           TextFormField(
             initialValue: host,
             autocorrect: false,
@@ -174,6 +184,12 @@ extension _Settings on _HomeState {
     return [
       panel([
         ListTile(
+          leading: const Icon(Icons.wifi_tethering),
+          title: Text(t('BrewGuard-Hotspot', 'BrewGuard hotspot')),
+          subtitle: const Text(Device.hotspotHost),
+          onTap: c.busy ? null : () => pair(hotspot: true),
+        ),
+        ListTile(
           leading: const Icon(Icons.radar),
           title: Text(t('Im WLAN suchen', 'Find on Wi-Fi')),
           subtitle: const Text('brewguard.local'),
@@ -205,7 +221,8 @@ extension _Settings on _HomeState {
                   },
             trailing: PopupMenuButton<String>(
               enabled: !c.busy,
-              onSelected: (v) => v == 'host' ? pair(item) : forget(item, false),
+              onSelected: (v) =>
+                  v == 'host' ? pair(old: item) : forget(item, false),
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'host',
@@ -231,11 +248,16 @@ extension _Settings on _HomeState {
               ),
             ),
           ExpansionTile(
+            // Separate the bool from the list's double scroll offset.
+            key: PageStorageKey<String>('certificate-${d.pin}'),
             title: const Text('SHA-256'),
             children: [
               Padding(
                 padding: const EdgeInsets.all(14),
-                child: SelectableText(d.pin),
+                child: SelectableText(
+                  d.pin,
+                  key: PageStorageKey<String>('fingerprint-text-${d.pin}'),
+                ),
               ),
             ],
           ),
