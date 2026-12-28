@@ -1,11 +1,14 @@
 # Project status
 
-**Android hotspot connection verified, full hardware acceptance pending.** The direct Wi-Fi test used BrewGuard firmware 0.5.1 (eaf3111) and the BrewGuardApp feature/mobile-admin branch. The initial Kotlin navigation sample remains in Git history. Firmware data and PCB sources were not replaced.
+**0.6.0 is ready for bench testing.** The app targets Android and iOS. The companion firmware targets Pico 2 W for wireless use. Download the app before joining the controller's offline Wi-Fi.
 
 |Area|Implemented|Verification|
 |---|---|---|
-|Firmware|Shared mutations, named records, generation checks, enrollment, TLS listener, physical pairing, revocation, staged module updates|36 host tests, root modules cross-compiled|
-|Mobile|Flutter Android and iOS targets, local vault, adaptive navigation, dashboard, ranking, costs, CRUD, resets, duration, saved devices, updates, German/English|Analyzer, 9 tests, debug APK, TLS simulator and a real Android hotspot connection|
-|Build and handoff|Windows setup, iOS configuration, CI, provisioning and rollback instructions|Unsigned iOS and OSV jobs passed on 57650fc. The Windows CI fix awaits hosted verification.|
+|First run|Separate Wi-Fi card, pinned QR profile, OLED approval, manual fallback|PDF decode, QR widget test, TLS simulator|
+|Administration|Dashboard, statistics, CRUD, resets, duration, aliases, selective revocation, approved uploads|Host tests and simulator|
+|Recovery|Encrypted data export, restore preview, staged transaction, startup replay, foreground watchdog|Host tests with simulated interruption|
+|Build|0.6.0+2, English and German UI, camera permission, offline scanner|Local Android debug APK, analyzer and tests passed. iOS build pending for 0.6.0|
 
-The controller deliberately suspends the listener while processing ordinary local selections and brewing. The UI shows last known data or offline during that time. mDNS here means automatic resolution of a known hostname on supported operating systems. There is no DNS-SD inventory, BLE management, timestamped history, live brewing telemetry, UF2 upload or unattended OTA. See [test evidence](TEST_RESULTS.md) and [release gates](TASKS.md).
+The [earlier hosted checks](https://github.com/ralfomat/BrewGuardApp/actions/runs/52248428332) passed on 76220a6. The physical Android connection was verified on firmware 0.5.1. Repeat with the new binaries. See [test evidence](TEST_RESULTS.md) and [release gates](TASKS.md).
+
+The controller suspends administration during physical use and brewing. The app shows cached values or offline during that time. No remote brewing, cloud account, timestamped history or unattended firmware updates.

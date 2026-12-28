@@ -34,3 +34,20 @@ All calls use v=1, op and token. Other versions fail closed. Only pair and statu
 |revoke|none|Forget the calling credential on the device.|
 
 Success returns the new revision and data, empty unless stated. Errors include version, auth, limited, busy, conflict, duplicate, missing, expired, last_admin, confirmation, invalid, id, duration, name, role, capacity, approval, digest, storage and unknown. Bad TLS, too large or incomplete frames can close without reply. Only pairing can run without an existing credential. No user metadata is returned on errors. During local menus or relay operation the listener is closed except for explicit pairing. Unreachable does not mean brewing.
+
+## 0.6.0 extensions to API v1
+
+The AP QR profile is exactly `BREWGUARD:1:` and 64 uppercase hexadecimal digits of SHA-256 over DER. The app derives BrewGuard-XXXXXX from the first six digits and uses 192.168.4.1:8443. The label grants no access. Wi-Fi setup uses the separate private card and the system camera. The pairing RPC is unchanged.
+
+Status adds restoreLimit and phones. Each phone exposes a 24-character opaque ID, name and current flag. The device saves token digests and hex-encoded UTF-8 aliases. Old arrays migrate on the next change.
+
+|Operation|Extra fields|Behavior|
+|---|---|---|
+|phoneName|phone, name|Set alias, max 64 UTF-8 bytes|
+|removePhone|phone, confirm=true|Remove another phone. Use revoke for self|
+|restoreStart|count, seconds|Reserve single writer for 1–256 tags and 1–255 seconds|
+|restoreRow|offset, id, name, role, count|Consecutive zero-based offset, decimal 80-bit UID, unique, count 0–2147483647|
+|restoreCancel|none|Release own staging buffer|
+|restoreCommit|confirm=true|Require complete data and an existing admin retained. Stage both files before publishing the commit marker|
+
+Each request uses the previous response revision. Local use or 60 seconds of inactivity discards staging. Recovery finishes committed renames before startup reads. Verify a fresh snapshot after commit. Never repeat an uncertain commit automatically. No restore commands touch credentials or firmware.

@@ -9,4 +9,7 @@
 |Brew time|1–255 s and refresh|duration, status|
 |Back or timeout|Cancel, disconnect|cancel or close|
 |Brew, relay, initial admin|Local only|No remote actuation|
+|Underside QR and admin tag|Guided setup|pair|
+|Phone management|Name and revoke phones|phoneName, removePhone, revoke|
+|Backup and restore|Encrypted file with preview|status, users, restoreStart, restoreRow, restoreCommit, restoreCancel|
 |Additional controls|Rename, role, remove, revoke, module transfer|edit, delete, revoke, upload|
