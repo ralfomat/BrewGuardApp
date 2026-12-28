@@ -26,7 +26,7 @@ class PinnedTls implements Transport {
   @override
   Future<Json> send(Device device, Json body) async {
     final bytes = utf8.encode(jsonEncode(body));
-    if (bytes.length > 1536) {
+    if (bytes.length > (body['op'] == 'package' ? 4608 : 1536)) {
       throw const Failure('invalid');
     }
     bool matches(X509Certificate cert) {

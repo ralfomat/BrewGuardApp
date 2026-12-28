@@ -2,7 +2,7 @@
 
 TCP 8443, TLS server certificate pinned by SHA-256 of DER, one RPC per connection. The app supplies an empty trust store and checks the certificate fingerprint and validity dates before transmitting. Use TLS 1.2 or newer. Verify the negotiated version on the target build. MicroPython TLS capabilities vary. No HTTP, BLE or plaintext fallback.
 
-Prefix each UTF-8 JSON object with its byte length as an unsigned big-endian 16-bit integer. Request limit 1536 bytes, reply limit 8192. One active socket and five seconds from accept to completion. The app limits connection, flush and read phases individually to seven seconds. The request is a flat object with unique keys. Nested arrays and objects are rejected. Do not retry a write after losing a response. Read status first and let the operator decide.
+Prefix each UTF-8 JSON object with its byte length as an unsigned big-endian 16-bit integer. Request limit 1536 bytes in the app (4608 for package frames on 0.7.0), reply limit 8192. One active socket and five seconds from accept to completion. The app limits connection, flush and read phases individually to seven seconds. The request is a flat object with unique keys. Nested arrays and objects are rejected. Do not retry a write after losing a response. Read status first and let the operator decide.
 
 ### Example
 
@@ -30,10 +30,15 @@ All calls use v=1, op and token. Other versions fail closed. Only pair and statu
 |delete, reset|id, confirm=true|Remove record including count, or reset its count.|
 |resetAll|confirm=true|Clear all counts.|
 |duration|seconds integer 1–255|Read status to verify.|
-|upload|offset in bytes, chunk base64 up to 1024 characters, digest lowercase SHA-256 hex, confirm=true|Use 768-byte chunks. Send the revision from each reply. installed=true only after the final digest check and rename.|
+|package|offset, total size, Base64 chunk, digest (SHA-256 of signed body in lowercase hex), confirm=true|Send 3072 bytes per request except the last. Use each reply's revision and next byte offset. Only the last reply sets pendingFirmware.|
+|packageCancel|none|Discard the current phone's partial transfer. It also expires after 60 seconds of inactivity.|
 |revoke|none|Forget the calling credential on the device.|
 
 Success returns the new revision and data, empty unless stated. Errors include version, auth, limited, busy, conflict, duplicate, missing, expired, last_admin, confirmation, invalid, id, duration, name, role, capacity, approval, digest, storage and unknown. Bad TLS, too large or incomplete frames can close without reply. Only pairing can run without an existing credential. No user metadata is returned on errors. During local menus or relay operation the listener is closed except for explicit pairing. Unreachable does not mean brewing.
+
+## 0.7.0 extensions to API v1
+
+Check status for packageFormat=1, updateKey=true and pendingFirmware=null before transfer. Firmware accepts one BGFW1 image up to 512 KiB. No paths or raw Python modules are accepted. A pending version requires a physical restart. Refresh status after any lost acknowledgement. Additional errors include package and downgrade.
 
 ## 0.6.0 extensions to API v1
 

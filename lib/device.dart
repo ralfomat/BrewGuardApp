@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
+part 'firmware_package.dart';
+
 typedef Json = Map<String, dynamic>;
 
 class Failure implements Exception {
@@ -218,28 +220,42 @@ class Repository {
   Future<void> upload(
     Device d,
     String revision,
-    Uint8List bytes,
+    FirmwarePackage package,
     void Function(double) progress,
   ) async {
-    if (bytes.isEmpty || bytes.length > 65536) {
-      throw const Failure('invalid');
-    }
-    final hash = sha256.convert(bytes).toString();
+    final bytes = package.bytes;
     var rev = revision;
-    for (int at = 0; at < bytes.length; at += 768) {
-      final end = min(bytes.length, at + 768);
-      final reply = await request(d, 'upload', {
-        'rev': rev,
-        'digest': hash,
-        'offset': at,
-        'confirm': true,
-        'chunk': base64Encode(bytes.sublist(at, end)),
-      });
-      if (reply['data']['installed'] != (end == bytes.length)) {
-        throw const Failure('approval');
+    var at = 0;
+    try {
+      while (at < bytes.length) {
+        final end = min(bytes.length, at + FirmwarePackage.chunkSize);
+        final reply = await request(d, 'package', {
+          'rev': rev,
+          'digest': package.digest,
+          'offset': at,
+          'size': bytes.length,
+          'confirm': true,
+          'chunk': base64Encode(bytes.sublist(at, end)),
+        });
+        rev = reply['rev'];
+        final Json result = reply['data'];
+        if (result['next'] != end ||
+            result['pendingFirmware'] !=
+                (end == bytes.length ? package.version : null)) {
+          throw const Failure('package');
+        }
+        at = end;
+        progress(at / bytes.length);
       }
-      rev = reply['rev'];
-      progress(end / bytes.length);
+    } catch (_) {
+      if (at > 0) {
+        try {
+          await request(d, 'packageCancel', {'rev': rev});
+        } catch (_) {
+          // A lost acknowledgement can invalidate the revision. Staging expires.
+        }
+      }
+      rethrow;
     }
   }
 }

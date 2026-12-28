@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/mobile-admin]
-    paths: [.github/workflows/mobile.yml]
+    paths: [.github/workflows/mobile.yml, pubspec.yaml]
 permissions:
   contents: read
 jobs:

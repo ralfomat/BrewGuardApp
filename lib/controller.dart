@@ -193,12 +193,31 @@ class Controller extends ChangeNotifier {
           throw const Failure('conflict');
         }
       });
-  Future<bool> upload(Uint8List bytes, String revision) => _guard(() async {
-    await repo.upload(selected!, revision, bytes, (v) {
+  Future<bool> upload(
+    FirmwarePackage package,
+    Device device,
+    String revision,
+  ) => _guard(() async {
+    final s = snapshot;
+    if (!online ||
+        device != selected ||
+        s == null ||
+        s.revision != revision ||
+        s.info['packageFormat'] != 1 ||
+        s.info['updateKey'] != true ||
+        s.info['pendingFirmware'] != null ||
+        s.info['busy'] != false ||
+        s.info['enrollment'] != 'idle') {
+      throw const Failure('conflict');
+    }
+    await repo.upload(device, revision, package, (v) {
       progress = v;
       emit();
     });
     await _sync();
+    if (snapshot!.info['pendingFirmware'] != package.version) {
+      throw const Failure('conflict');
+    }
   });
   Future<bool> forget(Device d, bool revoke) => _guard(() async {
     if (revoke) {

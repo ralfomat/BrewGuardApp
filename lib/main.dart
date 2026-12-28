@@ -179,10 +179,20 @@ class _HomeState extends State<Home> {
       'Too many attempts. Wait 10 seconds.',
     ),
     'capacity' => t('Gerätelimit erreicht.', 'Device limit reached.'),
-    'storage' || 'approval' || 'digest' => t(
-      'Speicher oder USB-Freigabe prüfen.',
-      'Check storage or USB approval.',
+    'package' => t(
+      'Ungültiges Firmware-Paket. .bgfw bis 512 KiB wählen.',
+      'Invalid firmware package. Choose a .bgfw file up to 512 KiB.',
     ),
+    'approval' => t(
+      'Signatur ungültig oder Prüfschlüssel fehlt.',
+      'Invalid signature or missing verification key.',
+    ),
+    'downgrade' => t('Ältere Firmware abgelehnt.', 'Older firmware rejected.'),
+    'digest' => t(
+      'Prüfsumme falsch. Paket erneut laden.',
+      'Checksum mismatch. Download the package again.',
+    ),
+    'storage' => t('Gerätespeicher prüfen.', 'Check device storage.'),
     'name' || 'invalid' => t(
       'Eingaben und Daten prüfen.',
       'Check input and device data.',
@@ -279,6 +289,8 @@ class _HomeState extends State<Home> {
       final items = <Widget>[
         status(),
         if (c.busy) LinearProgressIndicator(value: c.progress),
+        if (c.progress != null)
+          Text('${(c.progress! * 100).floor()} %', textAlign: TextAlign.end),
         const SizedBox(height: 12),
         Text(
           labels[tab],

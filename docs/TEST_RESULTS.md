@@ -44,3 +44,7 @@ Reproduced the device tab double-to-bool cast by scrolling, leaving and reopenin
 - Android debug APK built and verified using apksigner (v2, build 2). iOS, on-device camera, OS file dialogs and hardware endurance are pending for this build.
 - Companion suite passed 50 tests including rendered PDF decoding, restore failures at five rename boundaries, phone migration and watchdog progress. MicroPython cross-compile passed.
 - Hosted checks for [76220a6](https://github.com/ralfomat/BrewGuardApp/actions/runs/52248428332) passed on Windows and macOS, with dependency scanning. These checks predate the new plugins.
+
+## 0.7.0 package update
+
+Windows local checks passed with Flutter analyze, 18 Flutter tests, a debug APK and apksigner verification. The Dart smoke test used pinned loopback TLS to send the companion firmware as one signed BGFW1 package with a disposable release key. It checked the pending version, backup restore and phone revocation. This test does not boot a controller. Check both mobile file pickers and power-cycle behavior on hardware before distribution.
