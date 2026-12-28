@@ -23,4 +23,10 @@ On 6fb5732 the [macOS job](https://github.com/ralfomat/BrewGuardApp/actions/runs
 
 The dependency-review job now runs [OSV-Scanner v2.8.1](https://github.com/google/osv-scanner/releases/tag/v2.8.1) on pubspec.lock for pull requests and manual runs. It checks the entire locked Dart dependency set, including transitive dependencies. Findings at any severity or scanner failures fail the job. This does not cover native Gradle or Apple dependencies. Update the version and Linux amd64 SHA-256 together.
 
-Local follow-up on Windows: verified both scanner binary checksums. The Windows scanner found 77 packages and no known vulnerabilities. A missing lockfile returned a nonzero exit code. actionlint 1.7.12 passed. Flutter analysis, all seven Flutter tests, the debug APK build and 36 sibling host tests passed again. The new Linux job requires a fresh hosted run.
+Local follow-up on Windows: verified both scanner binary checksums. The Windows scanner found 77 packages and no known vulnerabilities. A missing lockfile returned a nonzero exit code. actionlint 1.7.12 passed. Flutter analysis, all seven Flutter tests, the debug APK build and 36 sibling host tests passed again. The [hosted OSV job](https://github.com/ralfomat/BrewGuardApp/actions/runs/52181952661/job/161361279852) subsequently passed on 57650fc.
+
+## Windows Kotlin cache follow-up
+
+The [Windows job on 57650fc](https://github.com/ralfomat/BrewGuardApp/actions/runs/52181952661/job/161361279554) failed while closing incremental caches for file_selector_android. The runner used C: for Pub and D: for the checkout. The log did not include a nested cause. The Windows workflow now places Pub beside the checkout before dependency resolution and sets kotlin.incremental=false only for the CI APK build.
+
+Local Windows verification used a fresh source export and an empty sibling Pub cache. The plugin resolved from that cache. actionlint, locked dependency resolution, Flutter analysis, seven app tests and 36 firmware checks passed. The debug APK built and its signature verified. The failing incremental mapping was absent after compilation. A new hosted Windows run remains pending.

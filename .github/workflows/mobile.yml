@@ -20,10 +20,19 @@ jobs:
         with:
           flutter-version: '3.50.4'
           channel: stable
+      - name: Keep Android plugin sources on the Windows checkout drive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $cache = Join-Path (Split-Path -Parent $env:GITHUB_WORKSPACE) '.pub-cache'
+          "PUB_CACHE=$cache" >> $env:GITHUB_ENV
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test
       - if: runner.os == 'Windows'
+        # Fresh CI builds have no incremental Kotlin state to reuse.
+        env:
+          GRADLE_OPTS: -Dorg.gradle.project.kotlin.incremental=false
         run: flutter build apk --debug
       - if: runner.os == 'macOS'
         run: flutter build ios --no-codesign
