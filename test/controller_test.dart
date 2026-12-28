@@ -35,6 +35,11 @@ class Lab implements Transport {
         'seconds': duration,
         'busy': false,
         'firmware': 'test',
+        'restoreLimit': 256,
+        'phones': [
+          {'id': 'a' * 24, 'name': 'My phone', 'current': true},
+          {'id': 'b' * 24, 'name': 'Office', 'current': false},
+        ],
         'enrollment': 'idle',
       },
       'users' => <String, dynamic>{

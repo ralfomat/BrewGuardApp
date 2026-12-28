@@ -54,12 +54,13 @@ extension _Dashboard on _HomeState {
     ),
     Text(
       t(
-        'Öffne am Gerät mit der Admin-Karte „Admin tools → Pair phone“. Halte den USB-Fingerabdruck bereit.',
-        'With the admin tag, open Admin tools → Pair phone. Have the USB fingerprint ready.',
+        'Du brauchst die WLAN-Karte, das Etikett auf der Unterseite und deine Admin-Karte.',
+        'Have your Wi-Fi card, the underside label and your admin tag ready.',
       ),
     ),
     const SizedBox(height: 18),
-    FilledButton.icon(
+    setupButton,
+    TextButton.icon(
       onPressed: c.busy ? null : () => navigate(3),
       icon: const Icon(Icons.link),
       label: Text(t('Gerät verbinden', 'Connect device')),

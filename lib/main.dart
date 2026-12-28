@@ -6,6 +6,11 @@ import 'package:file_selector/file_selector.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+import 'package:file_picker/file_picker.dart' show FilePicker;
+
+import 'backup.dart';
 import 'controller.dart';
 import 'device.dart';
 import 'transport.dart';
@@ -13,6 +18,8 @@ import 'transport.dart';
 part 'features/dashboard.dart';
 part 'features/administration.dart';
 part 'features/settings.dart';
+part 'features/setup.dart';
+part 'features/management.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -121,6 +128,10 @@ class _HomeState extends State<Home> {
   });
 
   String message(String? key) => switch (key) {
+    'backup' => t(
+      'Backup oder Passwort ungültig. Datei und Speicherplatz prüfen.',
+      'Invalid backup or password. Check the file and available storage.',
+    ),
     'auth' => t(
       'Zugriff verweigert. Kopplung oder Code prüfen.',
       'Access denied. Check pairing or code.',
@@ -155,8 +166,8 @@ class _HomeState extends State<Home> {
       'Data changed. Refresh and review.',
     ),
     'last_admin' => t(
-      'Der letzte Admin muss erhalten bleiben.',
-      'Keep at least one administrator.',
+      'Mindestens eine bisherige Admin-Karte muss Admin bleiben.',
+      'Keep at least one existing administrator tag.',
     ),
     'saved' => t(
       'Bereits gespeichert. Gerät auswählen.',

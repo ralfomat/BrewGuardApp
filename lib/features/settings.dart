@@ -28,8 +28,8 @@ extension _Settings on _HomeState {
           if (isNew) ...[
             Text(
               t(
-                'Fingerabdruck aus der USB-Einrichtung. Am Gerät „Pair phone“ wählen.',
-                'Use the fingerprint from USB setup. Select “Pair phone” on the device.',
+                'Manuelle Kopplung mit dem Geräte-Fingerabdruck. Am Gerät „Pair phone“ wählen.',
+                'Manual setup with the device fingerprint. Select “Pair phone” on the device.',
               ),
             ),
             TextFormField(
@@ -182,6 +182,8 @@ extension _Settings on _HomeState {
   List<Widget> settings() {
     final s = c.snapshot, d = c.selected;
     return [
+      setupButton,
+      const SizedBox(height: 12),
       panel([
         ListTile(
           leading: const Icon(Icons.wifi_tethering),
@@ -221,9 +223,16 @@ extension _Settings on _HomeState {
                   },
             trailing: PopupMenuButton<String>(
               enabled: !c.busy,
-              onSelected: (v) =>
-                  v == 'host' ? pair(old: item) : forget(item, false),
+              onSelected: (v) => v == 'host'
+                  ? pair(old: item)
+                  : v == 'rename'
+                  ? rename(item)
+                  : forget(item, false),
               itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'rename',
+                  child: Text(t('Umbenennen', 'Rename')),
+                ),
                 PopupMenuItem(
                   value: 'host',
                   child: Text(t('Adresse ändern', 'Change address')),
@@ -293,8 +302,9 @@ extension _Settings on _HomeState {
                 : null,
           ),
         ]),
+        if (s != null) ...management(d, s),
       ],
-      const Center(child: Text('BrewGuard 1.0.0 · TLS · API 1')),
+      const Center(child: Text('BrewGuard 0.6.0 · TLS · API 1')),
     ];
   }
 }
