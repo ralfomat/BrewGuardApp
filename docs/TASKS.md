@@ -9,5 +9,6 @@
 - [x] Confirm hosted Windows, macOS and OSV checks for 76220a6.
 - [x] Add 0.6.0 QR onboarding, encrypted backups, restore, phone management and firmware watchdog.
 - [x] Add complete signed BGFW1 transfers, version preview and progress. Verify with a disposable signing key over pinned loopback TLS.
-- [ ] Review hosted 0.7.0 checks and signing before distribution. Keep all credentials external.
+- [x] Verify renamed Android firmware files, silent status reads, connection errors and concurrent edits in Flutter tests.
+- [ ] Review hosted 0.7.1 checks and signing before distribution. Keep all credentials external.
 - [ ] Revisit DNS-SD browsing and trustworthy time-series storage only if hardware validation supports them.

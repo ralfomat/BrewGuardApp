@@ -108,7 +108,7 @@ class _HomeState extends State<Home> {
       }
       if (enrollment == 'waiting' || ++ticks >= 6) {
         ticks = 0;
-        c.refresh();
+        unawaited(c.poll());
       }
     });
   }
@@ -179,9 +179,21 @@ class _HomeState extends State<Home> {
       'Too many attempts. Wait 10 seconds.',
     ),
     'capacity' => t('Gerätelimit erreicht.', 'Device limit reached.'),
+    'packageRead' => t(
+      'Datei konnte nicht gelesen werden. Speichere sie lokal und wähle sie erneut aus.',
+      'Could not read the file. Save it on your phone and select it again.',
+    ),
+    'packageZip' => t(
+      'ZIP-Datei ausgewählt. Für das Update per App die .bgfw-Datei wählen. Das USB-Archiv ist für die Erstinstallation.',
+      'ZIP file selected. Choose the .bgfw file for an app update. The USB archive is for initial installation.',
+    ),
+    'packageSize' => t(
+      'Das Firmware-Paket darf höchstens 512 KiB groß sein.',
+      'The firmware package must be 512 KiB or smaller.',
+    ),
     'package' => t(
-      'Ungültiges Firmware-Paket. .bgfw bis 512 KiB wählen.',
-      'Invalid firmware package. Choose a .bgfw file up to 512 KiB.',
+      'Ungültiges Firmware-Paket. Wähle die vollständige .bgfw-Datei für den Pico 2 W.',
+      'Invalid firmware package. Choose the complete .bgfw file for Pico 2 W.',
     ),
     'approval' => t(
       'Signatur ungültig oder Prüfschlüssel fehlt.',

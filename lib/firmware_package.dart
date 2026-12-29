@@ -12,8 +12,13 @@ class FirmwarePackage {
   FirmwarePackage._(this.bytes, this.version, this.digest);
 
   factory FirmwarePackage.parse(Uint8List bytes) {
+    if (bytes.length > maxBytes) throw const Failure('packageSize');
+    final view = ByteData.sublistView(bytes);
+    if (bytes.length >= 4 && view.getUint32(0) == 0x504b0304) {
+      throw const Failure('packageZip');
+    }
     final end = bytes.length - 384 - 32;
-    if (end < 20 || bytes.length > maxBytes) throw const Failure('package');
+    if (end < 20) throw const Failure('package');
     final nl = bytes.indexOf(10);
     if (nl < 0 || nl > 40) throw const Failure('package');
     final header = ascii.decode(bytes.sublist(0, nl), allowInvalid: true);
@@ -21,7 +26,6 @@ class FirmwarePackage {
         .firstMatch(header);
     if (match == null) throw const Failure('package');
     var at = nl + 1;
-    final view = ByteData.sublistView(bytes);
     for (var i = 0; i < 22; i++) {
       if (at + 4 > end) throw const Failure('package');
       final size = view.getUint32(at);

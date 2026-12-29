@@ -5,9 +5,9 @@ import 'package:brewguard/device.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Uint8List fixture() {
+Uint8List fixture({String version = '0.7.0'}) {
   final body = <int>[
-    ...ascii.encode('BGFW1 PICO2W 0.7.0\n'),
+    ...ascii.encode('BGFW1 PICO2W $version\n'),
     for (var i = 0; i < 22; i++) ...[0, 0, 1, 0, ...List.filled(256, i)],
   ];
   return Uint8List.fromList([

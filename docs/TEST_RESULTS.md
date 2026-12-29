@@ -50,3 +50,10 @@ Reproduced the device tab double-to-bool cast by scrolling, leaving and reopenin
 Windows local checks passed with Flutter analyze, 18 Flutter tests, a debug APK and apksigner verification. The Dart smoke test used pinned loopback TLS to send the companion firmware as one signed BGFW1 package with a disposable release key. It checked the pending version, backup restore and phone revocation. This simulator test does not boot a controller.
 
 In build 4 the package uses one pinned TLS connection. The Dart transport and repository sent all 104,774 bytes in 35 frames to an isolated Pico 2 W over its own access point, with a temporary in-memory test authorization. Transfer and follow-up status took 9.35 seconds. The foreground watchdog remained active. After restart the new slot was active, GP22 was low and the 22 modules matched the package. User data, duration, pairings, Wi-Fi settings and device credentials matched the pre-update backup. Test both phone file pickers, endurance and interrupted power separately.
+
+## 0.7.1 Android build 6
+
+- Windows local checks passed with the locked dependencies, Flutter analysis, 30 tests, the pinned TLS simulator and 68 companion firmware tests. The Android debug APK has the same package name and signing certificate as build 4 and a higher version code.
+- A simulated Android file selection reproduced the build 4 rejection with the signed 104,988-byte 0.7.1 package and a .bin cache path. The corrected picker previewed the same bytes with .bgfw, .bin and extensionless names. The test receiver got identical bytes after confirmation. Corruption, USB archives and read errors did not reach transfer.
+- Delayed status reads kept the current scroll position and controls available. Tests covered coalescing, concurrent revisions, late responses after disconnect, authentication failure and recovery from timeout.
+- Physical phone file selection, in-place installation and iOS build 6 are pending.

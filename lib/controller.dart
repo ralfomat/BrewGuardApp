@@ -56,42 +56,97 @@ class Controller extends ChangeNotifier {
     }
   }
 
-  Future<bool> _guard(Future<void> Function() work) async {
-    if (busy) {
-      return false;
+  void _report(Object failure) {
+    error = failure is Failure ? failure.code : 'unexpected';
+    if (const [
+      'identity',
+      'offline',
+      'hotspotOffline',
+      'hotspotTimeout',
+      'timeout',
+      'auth',
+      'version',
+      'invalid',
+      'unexpected',
+    ].contains(error)) {
+      online = false;
     }
+    if (error == 'auth' || error == 'identity') snapshot = null;
+  }
+
+  Future<bool> _guard(
+    Future<void> Function() work, {
+    bool joinPoll = false,
+  }) async {
+    if (busy || _disposed) return false;
     busy = true;
     error = null;
     emit();
     try {
+      // The Pico accepts one connection. A tap during a poll must wait for
+      // its result before checking the revision or starting a write.
+      final pending = _poll;
+      if (pending != null) {
+        final ok = await pending;
+        if (joinPoll || _disposed) return ok;
+        error = null;
+      }
       await work();
       return true;
-    } on Failure catch (e) {
-      error = e.code;
-      if ([
-        'identity',
-        'offline',
-        'hotspotOffline',
-        'hotspotTimeout',
-        'timeout',
-        'auth',
-        'version',
-        'invalid',
-      ].contains(error)) {
-        online = false;
-      }
-      if (error == 'auth' || error == 'identity') {
-        snapshot = null;
-      }
-    } catch (_) {
-      online = false;
-      error = 'unexpected';
+    } catch (e) {
+      _report(e);
+      return false;
     } finally {
       busy = false;
       progress = null;
       emit();
     }
-    return false;
+  }
+
+  Future<bool>? _poll;
+
+  Future<bool> poll() {
+    final device = selected;
+    if (busy || device == null || _disposed) return Future.value(false);
+    return _poll ??= _readInBackground(device).whenComplete(() {
+      _poll = null;
+    });
+  }
+
+  Future<bool> _readInBackground(Device device) async {
+    final previous = snapshot;
+    final wasOnline = online;
+    final priorError = error;
+    try {
+      final next = await repo.read(device, previous: previous);
+      if (_disposed || selected != device) return false;
+      snapshot = next;
+      online = true;
+      error = null;
+      // Status (e.g. enrollment and local use) can change independently
+      // of the user revision. The dashboard displays sync time in minutes.
+      if (!busy &&
+          (!wasOnline ||
+              priorError != null ||
+              previous == null ||
+              next.revision != previous.revision ||
+              next.synced.millisecondsSinceEpoch ~/ 60000 !=
+                  previous.synced.millisecondsSinceEpoch ~/ 60000 ||
+              jsonEncode(next.info) != jsonEncode(previous.info))) {
+        emit();
+      }
+      return true;
+    } catch (e) {
+      if (_disposed || selected != device) return false;
+      _report(e);
+      if (!busy &&
+          (online != wasOnline ||
+              error != priorError ||
+              snapshot != previous)) {
+        emit();
+      }
+      return false;
+    }
   }
 
   Future<void> _sync() async {
@@ -132,7 +187,7 @@ class Controller extends ChangeNotifier {
     }
   }
 
-  Future<bool> refresh() => _guard(_sync);
+  Future<bool> refresh() => _guard(_sync, joinPoll: true);
   Future<bool> pair(String host, String pin, String code) => _guard(() async {
     final candidate = Device.pair(host, pin);
     if (devices.any((d) => d.pin == candidate.pin)) {

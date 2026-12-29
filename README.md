@@ -4,7 +4,7 @@ Local coffee controller administration for Android and iOS. The Flutter app talk
 
 **Hardware acceptance candidate.** Android debug build and host tests are described in [Test results](docs/TEST_RESULTS.md). The iOS build requires signing. Physical acceptance is pending.
 
-## Pair a prepared BrewGuard 0.7.0
+## Pair a prepared BrewGuard 0.7.x
 
 Install the app before joining the controller's offline Wi-Fi. Have the private Wi-Fi card, the underside label and the registered administrator tag ready. No computer, USB data connection or home router is needed for this setup.
 
@@ -34,9 +34,13 @@ If pairing times out while the phone has a 192.168.4.x address, check whether a 
 - **Users** supports search by decimal ID or name, role changes, confirmed resets and removal. At least one administrator must remain.
 - **Device** manages saved connections, addresses, local prices, revocation and signed firmware packages. Local removal leaves device authorization intact. Revoke a lost phone individually in **Paired phones**, or use **Revoke phones** on the controller to revoke all. The saved device menu also supports local aliases.
 
+While the app is open, it checks the controller every 12 seconds and every two seconds while waiting for a tag. Automatic checks keep the screen and controls in place. Pull down or tap **Refresh** for a manual update.
+
 ## Update the controller
 
 Save one `.bgfw` file on your phone. Connect to BrewGuard, wait for **Ready** and open **Device → Update firmware**. Verify the version, confirm and keep the app open until prompted. Power-cycle the controller, reconnect and check its version. Older controllers need a [one-time USB upgrade](docs/FIRMWARE_MIGRATION.md). The package preserves tags, counts, settings and paired phones.
+
+Use Android app 0.7.1 build 6 or later. Some Android file providers change a local copy's extension to `.bin`. The app checks the package contents before previewing the version, and the controller checks the signature. Choose the original `.bgfw` file. The USB ZIP is for workshop setup.
 
 ## Try it without hardware
 
