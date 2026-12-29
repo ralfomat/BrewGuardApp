@@ -97,6 +97,14 @@ abstract interface class Transport {
   Future<Json> send(Device device, Json body);
 }
 
+/// Optional batch transport for the one authenticated package transfer.
+abstract interface class PackageTransport implements Transport {
+  Future<void> withPackageChannel(
+    Device device,
+    Future<void> Function(Transport channel) transfer,
+  );
+}
+
 class Repository {
   final Transport transport;
   Repository(this.transport);
@@ -218,6 +226,23 @@ class Repository {
   }
 
   Future<void> upload(
+    Device d,
+    String revision,
+    FirmwarePackage package,
+    void Function(double) progress,
+  ) async {
+    final connection = transport;
+    if (connection is PackageTransport) {
+      return connection.withPackageChannel(
+        d,
+        (channel) =>
+            Repository(channel)._transfer(d, revision, package, progress),
+      );
+    }
+    await _transfer(d, revision, package, progress);
+  }
+
+  Future<void> _transfer(
     Device d,
     String revision,
     FirmwarePackage package,

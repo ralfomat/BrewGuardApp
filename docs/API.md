@@ -2,7 +2,7 @@
 
 TCP 8443, TLS server certificate pinned by SHA-256 of DER, one RPC per connection. The app supplies an empty trust store and checks the certificate fingerprint and validity dates before transmitting. Use TLS 1.2 or newer. Verify the negotiated version on the target build. MicroPython TLS capabilities vary. No HTTP, BLE or plaintext fallback.
 
-Prefix each UTF-8 JSON object with its byte length as an unsigned big-endian 16-bit integer. Request limit 1536 bytes in the app (4608 for package frames on 0.7.0), reply limit 8192. One active socket and five seconds from accept to completion. The app limits connection, flush and read phases individually to seven seconds. The request is a flat object with unique keys. Nested arrays and objects are rejected. Do not retry a write after losing a response. Read status first and let the operator decide.
+Prefix each UTF-8 JSON object with its byte length as an unsigned big-endian 16-bit integer. Request limit 1536 bytes in the app (4608 for package frames on 0.7.0), reply limit 8192. One active socket with a five-second receive window for each frame. A successful intermediate package acknowledgement keeps the connection open for the next chunk or cancellation. Every other operation uses one connection per request. The app limits connection, flush and read phases individually to seven seconds. The request is a flat object with unique keys. Nested arrays and objects are rejected. Do not retry a write after losing a response. Read status first and let the operator decide.
 
 ### Example
 

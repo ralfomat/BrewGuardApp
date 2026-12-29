@@ -47,4 +47,6 @@ Reproduced the device tab double-to-bool cast by scrolling, leaving and reopenin
 
 ## 0.7.0 package update
 
-Windows local checks passed with Flutter analyze, 18 Flutter tests, a debug APK and apksigner verification. The Dart smoke test used pinned loopback TLS to send the companion firmware as one signed BGFW1 package with a disposable release key. It checked the pending version, backup restore and phone revocation. This test does not boot a controller. Check both mobile file pickers and power-cycle behavior on hardware before distribution.
+Windows local checks passed with Flutter analyze, 18 Flutter tests, a debug APK and apksigner verification. The Dart smoke test used pinned loopback TLS to send the companion firmware as one signed BGFW1 package with a disposable release key. It checked the pending version, backup restore and phone revocation. This simulator test does not boot a controller.
+
+In build 4 the package uses one pinned TLS connection. The Dart transport and repository sent all 104,774 bytes in 35 frames to an isolated Pico 2 W over its own access point, with a temporary in-memory test authorization. Transfer and follow-up status took 9.35 seconds. The foreground watchdog remained active. After restart the new slot was active, GP22 was low and the 22 modules matched the package. User data, duration, pairings, Wi-Fi settings and device credentials matched the pre-update backup. Test both phone file pickers, endurance and interrupted power separately.

@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 
 import 'device.dart';
 
-class PinnedTls implements Transport {
+class PinnedTls implements PackageTransport {
   final int port;
   final Duration timeout;
   const PinnedTls({
@@ -24,11 +24,19 @@ class PinnedTls implements Transport {
   }
 
   @override
-  Future<Json> send(Device device, Json body) async {
-    final bytes = utf8.encode(jsonEncode(body));
-    if (bytes.length > (body['op'] == 'package' ? 4608 : 1536)) {
-      throw const Failure('invalid');
-    }
+  Future<Json> send(Device device, Json body) =>
+      _connected(device, (channel) => channel.send(device, body));
+
+  @override
+  Future<void> withPackageChannel(
+    Device device,
+    Future<void> Function(Transport channel) transfer,
+  ) => _connected(device, transfer);
+
+  Future<T> _connected<T>(
+    Device device,
+    Future<T> Function(Transport channel) transfer,
+  ) async {
     bool matches(X509Certificate cert) {
       final now = DateTime.now();
       return sha256.convert(cert.der).toString() == device.pin &&
@@ -65,9 +73,7 @@ class PinnedTls implements Transport {
       if (cert == null || !matches(cert)) {
         throw const Failure('identity');
       }
-      channel.add([bytes.length >> 8, bytes.length & 255, ...bytes]);
-      await channel.flush().timeout(timeout);
-      return await _read(channel).timeout(timeout);
+      return await transfer(_Channel(device, channel, timeout));
     } on HandshakeException {
       throw const Failure('identity');
     } on TimeoutException {
@@ -80,10 +86,40 @@ class PinnedTls implements Transport {
       socket?.destroy();
     }
   }
+}
 
-  Future<Json> _read(Stream<List<int>> stream) async {
+class _Channel implements Transport {
+  final Device device;
+  final SecureSocket socket;
+  final Duration timeout;
+  final StreamIterator<List<int>> incoming;
+  bool failed = false;
+
+  _Channel(this.device, this.socket, this.timeout)
+    : incoming = StreamIterator<List<int>>(socket);
+
+  @override
+  Future<Json> send(Device d, Json body) async {
+    if (d != device || failed) throw const Failure('offline');
+    final bytes = utf8.encode(jsonEncode(body));
+    if (bytes.length > (body['op'] == 'package' ? 4608 : 1536)) {
+      throw const Failure('invalid');
+    }
+    try {
+      socket.add([bytes.length >> 8, bytes.length & 255, ...bytes]);
+      await socket.flush().timeout(timeout);
+      return await _read().timeout(timeout);
+    } catch (_) {
+      // A late reply cannot be attributed to another request on this stream.
+      failed = true;
+      rethrow;
+    }
+  }
+
+  Future<Json> _read() async {
     final buffer = <int>[];
-    await for (final part in stream) {
+    while (await incoming.moveNext()) {
+      final part = incoming.current;
       if (buffer.length + part.length > 8194) {
         throw const Failure('invalid');
       }
