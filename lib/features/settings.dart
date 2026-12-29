@@ -122,42 +122,77 @@ extension _Settings on _HomeState {
   }
 
   Future<void> upload(Snapshot s) async {
+    final device = c.selected!;
+    final FirmwarePackage package;
     try {
       final file = await openFile();
-      if (file == null || !mounted) {
-        return;
+      if (file == null || !mounted) return;
+      // Android may give a .bgfw document a .bin cache path. The path does
+      // not identify the package. Check the header, layout and digest instead.
+      if (await file.length() > FirmwarePackage.maxBytes) {
+        throw const Failure('packageSize');
       }
-      if (!file.name.endsWith('.py') || await file.length() > 65536) {
-        throw const Failure('invalid');
-      }
-      if (!mounted ||
-          !await confirm(
-            t('Modul installieren?', 'Install module?'),
-            '${file.name}\n${t("USB-Freigabe erforderlich. Danach manuell neu starten.", "USB approval required. Restart manually afterwards.")}',
-            t('Installieren', 'Install'),
-          )) {
-        return;
-      }
-      final bytes = await file.readAsBytes();
-      if (mounted) {
-        await run(
-          c.upload(bytes, s.revision),
-          success: t(
-            'Installiert. Gerät neu starten.',
-            'Installed. Restart device.',
-          ),
-        );
-      }
+      package = FirmwarePackage.parse(await file.readAsBytes());
+    } on Failure catch (e) {
+      if (mounted) toast(message(e.code));
+      return;
     } catch (_) {
-      if (mounted) {
-        toast(
-          t(
-            'Modul prüfen (.py, max. 64 KiB)',
-            'Check module (.py, max 64 KiB)',
-          ),
-        );
-      }
+      if (mounted) toast(message('packageRead'));
+      return;
     }
+    if (!mounted || c.selected != device) return;
+    if (!await confirm(
+          t('Firmware übertragen?', 'Transfer firmware?'),
+          '${device.name} · ${s.info["firmware"]} → ${package.version}\n'
+          'Pico 2 W · ${(package.bytes.length / 1024).ceil()} KiB\n\n'
+          '${t("App offen lassen, keine Karte auflegen. Der Pico prüft die Signatur. Nach der Bestätigung das Gerät aus- und wieder einschalten.", "Keep the app open and tags away. The Pico verifies the signature. After confirmation, power the controller off and on.")}',
+          t('Übertragen', 'Transfer'),
+        ) ||
+        !mounted) {
+      return;
+    }
+    await run(
+      c.upload(package, device, s.revision),
+      success: t(
+        'Paket geprüft. BrewGuard jetzt neu starten.',
+        'Package verified. Restart BrewGuard now.',
+      ),
+    );
+  }
+
+  Widget firmwareTile(Snapshot s) {
+    final pending = s.info['pendingFirmware'];
+    final supported = s.info['packageFormat'] == 1;
+    final provisioned = s.info['updateKey'] == true;
+    final available = supported && provisioned && pending == null;
+    return ListTile(
+      leading: const Icon(Icons.system_update_alt),
+      title: Text(t('Firmware aktualisieren', 'Update firmware')),
+      subtitle: Text(
+        !supported
+            ? t(
+                'Zuerst Firmware ab 0.7.0 per USB installieren.',
+                'First install firmware 0.7.0 or later via USB.',
+              )
+            : !provisioned
+            ? t(
+                'Prüfschlüssel per USB einrichten.',
+                'Install the verification key via USB.',
+              )
+            : pending != null
+            ? t(
+                'Version $pending bereit. BrewGuard neu starten.',
+                'Version $pending ready. Restart BrewGuard.',
+              )
+            : t(
+                'Signiertes Paket wählen (.bgfw)',
+                'Choose a signed package (.bgfw)',
+              ),
+      ),
+      onTap: available && writable && enrollment == 'idle'
+          ? () => upload(s)
+          : null,
+    );
   }
 
   Future<void> forget(Device d, bool revoke) async {
@@ -283,12 +318,7 @@ extension _Settings on _HomeState {
             trailing: Text(cost(1)),
             onTap: c.busy ? null : () => price(d),
           ),
-          if (s != null)
-            ListTile(
-              leading: const Icon(Icons.system_update_alt),
-              title: Text(t('Firmware-Modul senden', 'Send firmware module')),
-              onTap: writable && enrollment == 'idle' ? () => upload(s) : null,
-            ),
+          if (s != null) firmwareTile(s),
           ListTile(
             leading: const Icon(Icons.link_off),
             title: Text(t('Trennen', 'Disconnect')),
@@ -304,7 +334,7 @@ extension _Settings on _HomeState {
         ]),
         if (s != null) ...management(d, s),
       ],
-      const Center(child: Text('BrewGuard 0.6.0 · TLS · API 1')),
+      const Center(child: Text('BrewGuard 0.7.1 (6) · TLS · API 1')),
     ];
   }
 }

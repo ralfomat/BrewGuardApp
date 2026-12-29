@@ -108,7 +108,7 @@ class _HomeState extends State<Home> {
       }
       if (enrollment == 'waiting' || ++ticks >= 6) {
         ticks = 0;
-        c.refresh();
+        unawaited(c.poll());
       }
     });
   }
@@ -179,10 +179,32 @@ class _HomeState extends State<Home> {
       'Too many attempts. Wait 10 seconds.',
     ),
     'capacity' => t('Gerätelimit erreicht.', 'Device limit reached.'),
-    'storage' || 'approval' || 'digest' => t(
-      'Speicher oder USB-Freigabe prüfen.',
-      'Check storage or USB approval.',
+    'packageRead' => t(
+      'Datei konnte nicht gelesen werden. Speichere sie lokal und wähle sie erneut aus.',
+      'Could not read the file. Save it on your phone and select it again.',
     ),
+    'packageZip' => t(
+      'ZIP-Datei ausgewählt. Für das Update per App die .bgfw-Datei wählen. Das USB-Archiv ist für die Erstinstallation.',
+      'ZIP file selected. Choose the .bgfw file for an app update. The USB archive is for initial installation.',
+    ),
+    'packageSize' => t(
+      'Das Firmware-Paket darf höchstens 512 KiB groß sein.',
+      'The firmware package must be 512 KiB or smaller.',
+    ),
+    'package' => t(
+      'Ungültiges Firmware-Paket. Wähle die vollständige .bgfw-Datei für den Pico 2 W.',
+      'Invalid firmware package. Choose the complete .bgfw file for Pico 2 W.',
+    ),
+    'approval' => t(
+      'Signatur ungültig oder Prüfschlüssel fehlt.',
+      'Invalid signature or missing verification key.',
+    ),
+    'downgrade' => t('Ältere Firmware abgelehnt.', 'Older firmware rejected.'),
+    'digest' => t(
+      'Prüfsumme falsch. Paket erneut laden.',
+      'Checksum mismatch. Download the package again.',
+    ),
+    'storage' => t('Gerätespeicher prüfen.', 'Check device storage.'),
     'name' || 'invalid' => t(
       'Eingaben und Daten prüfen.',
       'Check input and device data.',
@@ -279,6 +301,8 @@ class _HomeState extends State<Home> {
       final items = <Widget>[
         status(),
         if (c.busy) LinearProgressIndicator(value: c.progress),
+        if (c.progress != null)
+          Text('${(c.progress! * 100).floor()} %', textAlign: TextAlign.end),
         const SizedBox(height: 12),
         Text(
           labels[tab],

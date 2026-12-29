@@ -12,4 +12,4 @@
 |Underside QR and admin tag|Guided setup|pair|
 |Phone management|Name and revoke phones|phoneName, removePhone, revoke|
 |Backup and restore|Encrypted file with preview|status, users, restoreStart, restoreRow, restoreCommit, restoreCancel|
-|Additional controls|Rename, role, remove, revoke, module transfer|edit, delete, revoke, upload|
+|Additional controls|Rename, role, remove, revoke, signed packages|edit, delete, revoke, package, packageCancel|

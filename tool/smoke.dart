@@ -100,13 +100,15 @@ Future<void> main(List<String> args) async {
       'restore preserves pairings',
     );
     final progress = <double>[];
-    await repo.upload(
-      d,
-      (await repo.read(d)).revision,
-      utf8.encode('# fixture\n' * 100),
-      progress.add,
+    final image = FirmwarePackage.parse(
+      await File(utf8.decode(base64Decode(fields[4]))).readAsBytes(),
     );
-    check(progress.length == 2 && progress.last == 1, 'module upload');
+    await repo.upload(d, (await repo.read(d)).revision, image, progress.add);
+    check(progress.length > 2 && progress.last == 1, 'package upload');
+    check(
+      (await repo.read(d)).info['pendingFirmware'] == image.version,
+      'pending firmware',
+    );
     await mutate('revoke');
     await rejects(repo.request(d, 'status'), 'auth');
     stdout.writeln(

@@ -9,6 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'controller_test.dart' show Memory, Lab;
 
 void main() {
+  test('single module input is refused before transfer', () {
+    expect(
+      () => FirmwarePackage.parse(utf8.encode('print(42)')),
+      throwsA(isA<Failure>()),
+    );
+  });
   test('labels accept only the fixed direct profile', () {
     final raw = 'BREWGUARD:1:ABC123${"F" * 58}';
     final pin = Device.readLabel(raw)!;
